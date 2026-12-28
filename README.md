@@ -14,6 +14,11 @@ Then open http://localhost:3000. The demo HR API runs at http://localhost:4000.
 
 ## Demo API
 
+To try it in RoleProbe, create a project with the file `demo-api/openapi.yaml` and this base URL:
+
+- `http://demo-api:4000` when RoleProbe runs in Docker Compose
+- `http://localhost:4000` when it runs with `npm run dev`
+
 The demo API is insecure on purpose. [demo-api/BUGS.md](demo-api/BUGS.md) lists its planted bugs.
 
 ```bash
