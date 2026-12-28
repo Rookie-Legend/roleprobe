@@ -10,7 +10,16 @@ Tests whether an API lets users see or do things they shouldn't.
 docker compose up --build
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. The demo HR API runs at http://localhost:4000.
+
+## Demo API
+
+The demo API is insecure on purpose. [demo-api/BUGS.md](demo-api/BUGS.md) lists its planted bugs.
+
+```bash
+docker compose exec demo-api node tokens.ts      # print tokens for the demo users
+DEMO_MODE=fixed docker compose up -d demo-api    # switch to the version without bugs
+```
 
 ## Develop
 
