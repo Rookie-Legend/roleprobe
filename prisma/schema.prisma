@@ -105,7 +105,7 @@ model Endpoint {
   summary      String?
   /// Null until the user has reviewed the endpoint.
   policy       AccessPolicy?
-  /// Used only when policy is ROLES.
+  /// For ROLES, the roles allowed in. For OWNER, extra roles that may read every record.
   allowedRoles String[]
   /// Matches OwnedResource.resourceType when policy is OWNER.
   resourceType String?
