@@ -36,7 +36,7 @@ export async function startScan(projectId: string, allowUnsafeMethods: boolean):
 }
 
 /** Runs a recorded scan and saves each result as it arrives. Failures are saved, never thrown. */
-export async function executeScan(scanId: string): Promise<void> {
+export async function executeScan(scanId: string, minIntervalMs?: number): Promise<void> {
   const db = getDb();
   try {
     const env = parseEnv(process.env);
@@ -59,7 +59,7 @@ export async function executeScan(scanId: string): Promise<void> {
     };
     const secrets = target.identities.flatMap(({ token, expiredToken }) => (expiredToken ? [token, expiredToken] : [token]));
 
-    const send = createClient({ allowlist: env.SCAN_ALLOWED_HOSTS, signal: AbortSignal.timeout(MAX_SCAN_MS) });
+    const send = createClient({ allowlist: env.SCAN_ALLOWED_HOSTS, minIntervalMs, signal: AbortSignal.timeout(MAX_SCAN_MS) });
     for await (const report of runScan(target, { checks, send, allowUnsafeMethods: scan.allowUnsafeMethods })) {
       await saveReport(scanId, report, secrets);
     }

@@ -48,7 +48,7 @@ describe("scans", () => {
   it("saves results and findings without ever storing a readable token", async () => {
     const scanId = await startScan(projectId, false);
     await expect(startScan(projectId, false)).rejects.toThrow(ScanBusyError);
-    await executeScan(scanId!);
+    await executeScan(scanId!, 0);
 
     const scan = await db.scan.findUniqueOrThrow({
       where: { id: scanId! },

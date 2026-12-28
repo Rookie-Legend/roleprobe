@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { algNone } from "@/lib/checks/alg-none";
 import { bfla } from "@/lib/checks/bfla";
 import { bola } from "@/lib/checks/bola";
+import { expiredToken } from "@/lib/checks/expired-token";
 import { missingToken } from "@/lib/checks/missing-token";
 import { tamperedToken } from "@/lib/checks/tampered-token";
 import { readJwt } from "@/lib/scanner/jwt";
@@ -9,7 +10,7 @@ import type { ApiResponse, Check, ScanEndpoint, ScanIdentity } from "@/lib/scann
 import { demoIdentities } from "@/tests/helpers/demo";
 import { flagged, scanDemo } from "@/tests/helpers/scan";
 
-const checks = [missingToken, tamperedToken, algNone, bola, bfla];
+const checks = [missingToken, tamperedToken, algNone, expiredToken, bola, bfla];
 
 describe("the demo API", () => {
   it("has exactly its planted bugs flagged in vulnerable mode", async () => {
@@ -19,6 +20,7 @@ describe("the demo API", () => {
       "BFLA GET /admin/salaries",
       "BFLA POST /admin/leave-requests/{leaveRequestId}/approve",
       "BOLA GET /payslips/{payslipId}",
+      "EXPIRED_TOKEN GET /benefits",
       "MISSING_TOKEN GET /employees",
       "TAMPERED_TOKEN GET /leave-policy",
     ]);
