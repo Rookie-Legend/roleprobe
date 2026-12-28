@@ -34,6 +34,10 @@ services:
       target: app
     environment:
       DATABASE_URL: *db-url
+      SCAN_ALLOWED_HOSTS: ${SCAN_ALLOWED_HOSTS:-demo-api:4000+private}
+      TOKEN_KEY_FILE: /app/.data/token.key
+    volumes:
+      - app-data:/app/.data
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:
@@ -62,3 +66,4 @@ services:
 
 volumes:
   db-data:
+  app-data: # holds the token encryption key
