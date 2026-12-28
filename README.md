@@ -26,6 +26,17 @@ docker compose exec demo-api node tokens.ts      # print tokens for the demo use
 DEMO_MODE=fixed docker compose up -d demo-api    # switch to the version without bugs
 ```
 
+## Safety
+
+- Only hosts in `SCAN_ALLOWED_HOSTS` can be scanned. The default is the demo API.
+- Private addresses need `+private` on their allowlist entry. Cloud metadata addresses are always refused.
+- Each request connects to the exact IP address that was checked, and redirects are never followed.
+- Scans send GET requests only, unless other methods are turned on for that scan.
+- Requests are spaced out, time out after 10 seconds, and stop at 1 MB of response.
+- Tokens are encrypted with AES-256-GCM and masked in findings. The key is created on first run
+  and kept outside the database. If you delete it, saved tokens can no longer be read.
+- RoleProbe has no user accounts, so it only answers on localhost. Do not deploy it publicly.
+
 ## Develop
 
 ```bash
