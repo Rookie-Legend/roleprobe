@@ -1,0 +1,150 @@
+openapi: 3.0.3
+info:
+  title: Demo HR API
+  version: 1.0.0
+  description: >-
+    Made-up HR data for testing RoleProbe. This file describes the intended
+    behaviour, so it is the same in vulnerable and fixed mode.
+servers:
+  - url: http://localhost:4000
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Service health
+      security: []
+      responses:
+        "200":
+          description: Success
+  /holidays:
+    get:
+      summary: Public holidays
+      security: []
+      responses:
+        "200":
+          description: Success
+  /employees:
+    get:
+      summary: Employee directory (any logged-in user)
+      responses:
+        "200":
+          description: Success
+        "401":
+          description: Not logged in
+  /employees/{employeeId}:
+    get:
+      summary: Full employee profile (the employee or an admin)
+      parameters:
+        - name: employeeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+        "401":
+          description: Not logged in
+        "403":
+          description: Not allowed
+        "404":
+          description: Not found
+  /leave-policy:
+    get:
+      summary: Leave policy (any logged-in user)
+      responses:
+        "200":
+          description: Success
+        "401":
+          description: Not logged in
+  /announcements:
+    get:
+      summary: Internal announcements (any logged-in user)
+      responses:
+        "200":
+          description: Success
+        "401":
+          description: Not logged in
+  /benefits:
+    get:
+      summary: Staff benefits (any logged-in user)
+      responses:
+        "200":
+          description: Success
+        "401":
+          description: Not logged in
+  /payslips/{payslipId}:
+    get:
+      summary: One payslip (its owner or an admin)
+      parameters:
+        - name: payslipId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+        "401":
+          description: Not logged in
+        "404":
+          description: Not found
+  /leave-requests/{leaveRequestId}:
+    get:
+      summary: One leave request (its owner or an admin)
+      parameters:
+        - name: leaveRequestId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+        "401":
+          description: Not logged in
+  /admin/salaries:
+    get:
+      summary: All salaries (admins only)
+      responses:
+        "200":
+          description: Success
+        "401":
+          description: Not logged in
+        "403":
+          description: Not allowed
+  /admin/audit-log:
+    get:
+      summary: Audit log (admins only)
+      responses:
+        "200":
+          description: Success
+        "401":
+          description: Not logged in
+        "403":
+          description: Not allowed
+  /admin/leave-requests/{leaveRequestId}/approve:
+    post:
+      summary: Approve a leave request (admins only)
+      parameters:
+        - name: leaveRequestId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+        "401":
+          description: Not logged in
+        "403":
+          description: Not allowed
+        "404":
+          description: Not found
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
