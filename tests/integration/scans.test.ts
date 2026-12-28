@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "@/demo-api/app";
+import { GET as getReport } from "@/app/api/scans/[id]/report/route";
 import { checks } from "@/lib/checks";
 import { getDb } from "@/lib/db";
 import { createIdentity, identitySchema } from "@/lib/identities";
@@ -60,7 +61,12 @@ describe("scans", () => {
     expect(flagged.map((result) => result.endpoint.path)).toEqual(["/employees"]);
     expect(flagged[0]?.finding).toMatchObject({ severity: "HIGH", confidence: "HIGH", request: { authorization: "none" } });
 
-    const saved = JSON.stringify([scan, await db.identity.findMany({ where: { projectId } })]);
+    const response = await getReport(new Request("http://localhost"), { params: Promise.resolve({ id: scanId! }) });
+    const report = await response.text();
+    expect(response.headers.get("content-disposition")).toContain(".md");
+    expect(report).toContain("/employees works without logging in");
+
+    const saved = JSON.stringify([scan, report, await db.identity.findMany({ where: { projectId } })]);
     for (const { token, expiredToken } of identities) {
       expect(saved).not.toContain(token);
       expect(saved).not.toContain(expiredToken);

@@ -35,6 +35,22 @@ export async function startScan(projectId: string, allowUnsafeMethods: boolean):
   });
 }
 
+/** Loads a scan with all of its results, or null if it does not exist. */
+export function getScan(id: string) {
+  return getDb().scan.findUnique({
+    where: { id },
+    include: {
+      project: { select: { id: true, name: true, baseUrl: true } },
+      checkResults: {
+        include: { finding: true, endpoint: { select: { method: true, path: true } } },
+        orderBy: [{ endpoint: { path: "asc" } }, { check: "asc" }],
+      },
+    },
+  });
+}
+
+export type ScanDetails = NonNullable<Awaited<ReturnType<typeof getScan>>>;
+
 /** Runs a recorded scan and saves each result as it arrives. Failures are saved, never thrown. */
 export async function executeScan(scanId: string, minIntervalMs?: number): Promise<void> {
   const db = getDb();
