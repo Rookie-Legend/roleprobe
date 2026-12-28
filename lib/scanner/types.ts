@@ -72,5 +72,6 @@ export interface CheckContext {
 
 export interface Check {
   type: CheckType;
-  run: (context: CheckContext) => Promise<CheckReport[]>;
+  /** Tests one endpoint and gives one overall result for it. */
+  run: (context: CheckContext) => Promise<CheckReport>;
 }

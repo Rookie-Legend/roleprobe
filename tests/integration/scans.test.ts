@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "@/demo-api/app";
+import { checks } from "@/lib/checks";
 import { getDb } from "@/lib/db";
 import { createIdentity, identitySchema } from "@/lib/identities";
 import { policyColumns, type PolicyInput } from "@/lib/policy";
@@ -54,8 +55,8 @@ describe("scans", () => {
       include: { checkResults: { include: { finding: true, endpoint: true } } },
     });
     expect(scan).toMatchObject({ status: "COMPLETED", error: null });
-    expect(scan.checkResults).toHaveLength(12);
-    const flagged = scan.checkResults.filter((result) => result.outcome === "FLAGGED");
+    expect(scan.checkResults).toHaveLength(12 * checks.length);
+    const flagged = scan.checkResults.filter((result) => result.check === "MISSING_TOKEN" && result.outcome === "FLAGGED");
     expect(flagged.map((result) => result.endpoint.path)).toEqual(["/employees"]);
     expect(flagged[0]?.finding).toMatchObject({ severity: "HIGH", confidence: "HIGH", request: { authorization: "none" } });
 

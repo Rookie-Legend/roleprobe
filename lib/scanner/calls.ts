@@ -26,35 +26,45 @@ const ownedId = (identity: ScanIdentity, type: string) => identity.resources.fin
 export interface AllowedCall {
   caller: ScanIdentity;
   url: string;
+  /** The ID in the last path parameter, or null if the path has none. */
+  recordId: string | null;
 }
 
-/** Finds a user who should be allowed to call this endpoint, and a URL that should work for them. */
-export function findAllowedCall(endpoint: ScanEndpoint, identities: ScanIdentity[], baseUrl: string): AllowedCall | { problem: string } {
+/** Whether this user should be able to reach an owner-only record without owning it, or use a role-only endpoint. */
+export const hasAllowedRole = (endpoint: ScanEndpoint, identity: ScanIdentity) => endpoint.allowedRoles.includes(identity.role);
+
+/**
+ * Lists users who should be allowed to call this endpoint, each with a URL that should work for them.
+ * For an owner-only endpoint, that means each owner with their own record.
+ */
+export function findAllowedCalls(
+  endpoint: ScanEndpoint,
+  identities: ScanIdentity[],
+  baseUrl: string,
+): { calls: [AllowedCall, ...AllowedCall[]] } | { problem: string } {
   const types = parameterTypes(endpoint);
 
   const callers = identities.filter((identity) => {
-    if (endpoint.policy === "ROLES") return endpoint.allowedRoles.includes(identity.role);
+    if (endpoint.policy === "ROLES") return hasAllowedRole(endpoint, identity);
     if (endpoint.policy === "OWNER") return types.every(([, type]) => ownedId(identity, type) !== undefined);
     return true;
   });
-  const [caller] = callers;
-  if (!caller) {
-    return {
-      problem:
-        endpoint.policy === "OWNER"
-          ? `No test user owns a "${endpoint.resourceType}" record.`
-          : endpoint.policy === "ROLES"
-            ? `No test user has the role ${endpoint.allowedRoles.join(" or ")}.`
-            : "There are no test users.",
-    };
+
+  const calls: AllowedCall[] = [];
+  for (const caller of callers) {
+    const values = new Map<string, string>();
+    for (const [name, type] of types) {
+      // Prefer the caller's own record. An admin may only have other people's to work with.
+      const id = [caller, ...identities].map((identity) => ownedId(identity, type)).find((value) => value !== undefined);
+      if (id === undefined) return { problem: `No test user owns a "${type}" record to use for {${name}}.` };
+      values.set(name, id);
+    }
+    calls.push({ caller, url: buildUrl(baseUrl, endpoint.path, values), recordId: [...values.values()].at(-1) ?? null });
   }
 
-  const values = new Map<string, string>();
-  for (const [name, type] of types) {
-    // Prefer the caller's own record. An admin may only have other people's to work with.
-    const id = [caller, ...identities].map((identity) => ownedId(identity, type)).find((value) => value !== undefined);
-    if (id === undefined) return { problem: `No test user owns a "${type}" record to use for {${name}}.` };
-    values.set(name, id);
-  }
-  return { caller, url: buildUrl(baseUrl, endpoint.path, values) };
+  const [first, ...rest] = calls;
+  if (first) return { calls: [first, ...rest] };
+  if (endpoint.policy === "OWNER") return { problem: `No test user owns a "${endpoint.resourceType}" record.` };
+  if (endpoint.policy === "ROLES") return { problem: `No test user has the role ${endpoint.allowedRoles.join(" or ")}.` };
+  return { problem: "There are no test users." };
 }

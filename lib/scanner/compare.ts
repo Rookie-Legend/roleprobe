@@ -32,6 +32,11 @@ function leaves(value: unknown, path = "", found = new Map<string, unknown>()): 
   return found;
 }
 
+/** Whether a JSON body holds this exact value anywhere, as text or as a number. */
+export function containsValue({ body }: ApiResponse, value: string): boolean {
+  return [...leaves(parseJson(body)).values()].some((leaf) => String(leaf) === value);
+}
+
 /** Why a baseline cannot be used, or null if it is good. */
 export function baselineProblem({ status, body }: ApiResponse): string | null {
   if (status < 200 || status > 299) return `The allowed user's own request failed with status ${status}.`;
